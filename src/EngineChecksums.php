@@ -11,8 +11,8 @@ namespace CodeMode\Process;
  * tests/Feature/InstallTest.php fails when bin/ holds another build.
  *
  * The release job (.github/workflows/engine.yml) builds the assets on the tag engine-v<VERSION>
- * and prints the lines for SHA256. Its hashes replace the hashes of a local build before the
- * package is tagged (DISTRIBUTION.md, "Release order").
+ * and prints the lines for SHA256. Those hashes are pinned here before the package is tagged
+ * (DISTRIBUTION.md, "Release order").
  *
  * bin/codemode-engine-install loads this file without Composer, with Platform.php.
  */
@@ -23,18 +23,18 @@ final class EngineChecksums
     public const PROTOCOL = 2;
 
     /**
-     * The release downloads of the engine. The one place of the base URL: the repository name is
-     * an open decision of the owner (DISTRIBUTION.md). It must be https.
+     * The release downloads of the engine: the release assets of the repository meirdick/codemode.
+     * This is the one place of the base URL. It must be https.
      */
     public const RELEASE_BASE = 'https://github.com/meirdick/codemode/releases/download';
 
     /**
-     * Asset name => SHA-256. The hashes of the local build of 2026-12-13 (DISTRIBUTION.md); the
-     * release job's hashes replace them.
+     * Asset name => SHA-256. The hashes of the release assets of the tag engine-v0.1.0, as its
+     * release job built and tested them (DISTRIBUTION.md).
      */
     public const SHA256 = [
-        'codemode-engine-x86_64-linux-gnu' => '1db73ad3198821a58d07a0de8e4b7cd59e37b222b6bb2de7839bf60ab74e2cd1',
-        'codemode-engine-x86_64-linux-musl' => '90b988ad8a3bdcdc310a5ec06c14feb219ac8cb3fa696df9bf7477681af5b663',
+        'codemode-engine-x86_64-linux-gnu' => '708e9f4356da65c07b444d5861995bd6d95cfda3de7055d10ffea4b5efb89e24',
+        'codemode-engine-x86_64-linux-musl' => '1038ba2fb628b6ad1a63cd0cee55ae46ff093ec22cd0e75ede7de472fa7e169a',
     ];
 
     /** The release tag of this engine version. */

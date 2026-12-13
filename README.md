@@ -41,15 +41,16 @@ With no argument the script downloads the static musl engine of this version for
 
 In Laravel, give the arguments after `--`: `php artisan codemode:install process -- --from=<path>`. With `--to=<path>`, `codemode:install` writes `CODEMODE_PROCESS_BINARY=<absolute path>` to the env file; a relative path is taken from the app root. With no `--to` and a `CODEMODE_PROCESS_BINARY` that is set: with `--from` or `--url` it installs the engine at that path; with no arguments it runs no script and only checks that engine (it can be a build of your own). A line `CODEMODE_ENGINE_URL=<base url>` in the env file of the app also reaches the script: Laravel puts the lines of the env file in the environment of the command.
 
-**Until the first engine release is published, the download gets HTTP 404.** The script then says so and gives the commands to build the engine and install it with `--from`:
+**If an engine version has no release, the download gets HTTP 404.** The script then says so and gives the commands to build the engine and install it with `--from`. The Composer package has no engine source (`engine-rust/` is not in the archive). The source is in the folder `packages/runner-process/engine-rust` of https://github.com/meirdick/codemode, at the tag of the engine version:
 
 ```bash
-vendor/codemode/runner-process/engine-rust/build.sh --musl     # vendor/codemode/runner-process/bin/codemode-engine-musl, static, for any Linux x86_64
-vendor/codemode/runner-process/engine-rust/build.sh            # vendor/codemode/runner-process/bin/codemode-engine, glibc
-vendor/bin/codemode-engine-install --from=vendor/codemode/runner-process/bin/codemode-engine-musl
+git clone --branch engine-v0.1.0 https://github.com/meirdick/codemode ../codemode
+../codemode/packages/runner-process/engine-rust/build.sh --musl     # ../codemode/packages/runner-process/bin/codemode-engine-musl, static, for any Linux x86_64
+../codemode/packages/runner-process/engine-rust/build.sh            # ../codemode/packages/runner-process/bin/codemode-engine, glibc
+vendor/bin/codemode-engine-install --from=../codemode/packages/runner-process/bin/codemode-engine-musl
 ```
 
-The build needs `cargo` and `gcc` (the C compiler and the linker of Rust); the static build also needs the Rust target (`rustup target add x86_64-unknown-linux-musl`) and `zig`. The 404 text of the script names them too. gcc builds the pow of glibc in both builds (`engine-rust/vendor/arm-pow`, rule 13.11). Run the commands from the app root; the script works from any directory. Cargo builds in `${XDG_CACHE_HOME:-~/.cache}/codemode/engine-target` (about 100 MB per target), not in `vendor/`; set `CARGO_TARGET_DIR` for another place. The build uses the crate versions of `Cargo.lock` and downloads only the crates that Cargo has not cached.
+The build needs `cargo` and `gcc` (the C compiler and the linker of Rust); the static build also needs the Rust target (`rustup target add x86_64-unknown-linux-musl`) and `zig`. The 404 text of the script names them too. gcc builds the pow of glibc in both builds (`engine-rust/vendor/arm-pow`, rule 13.11). In a clone of the repository, the 404 text names the `engine-rust/build.sh` of that clone. The build script works from any directory. Cargo builds in `${XDG_CACHE_HOME:-~/.cache}/codemode/engine-target` (about 100 MB per target), not in `vendor/`; set `CARGO_TARGET_DIR` for another place. The build uses the crate versions of `Cargo.lock` and downloads only the crates that Cargo has not cached.
 
 The build prints the SHA-256 and its line for `src/EngineChecksums.php`. A build on another machine or from other sources can have another hash, and the install script refuses it until `src/EngineChecksums.php` lists it. Then run the engine without the script: put the path in the config key `binary`.
 
