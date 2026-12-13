@@ -1,0 +1,73 @@
+{
+    "name": "codemode/runner-process",
+    "description": "Process runner for code mode (contract 1): runs a program in the Rust engine codemode-engine, one child process with no permissions for each run. Tool calls go over stdin and stdout.",
+    "keywords": [
+        "laravel",
+        "mcp",
+        "ai",
+        "code-mode",
+        "javascript",
+        "sandbox",
+        "runner"
+    ],
+    "type": "library",
+    "license": "MIT",
+    "homepage": "https://codemode-laravel.meirdick.com",
+    "support": {
+        "issues": "https://github.com/meirdick/codemode/issues",
+        "source": "https://github.com/meirdick/codemode",
+        "docs": "https://codemode-laravel.meirdick.com/docs/"
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../codemode",
+            "options": {
+                "symlink": true,
+                "versions": {
+                    "codemode/codemode": "0.1.1"
+                }
+            }
+        }
+    ],
+    "require": {
+        "php": "^8.2",
+        "ext-ctype": "*",
+        "codemode/codemode": "^0.1.1"
+    },
+    "require-dev": {
+        "pestphp/pest": "^3.0 || ^4.0"
+    },
+    "suggest": {
+        "ext-posix": "Lets the runner check the owner of a configured working directory.",
+        "ext-curl": "The default download of the engine by vendor/bin/codemode-engine-install needs it.",
+        "ext-pcntl": "Lets vendor/bin/codemode-engine-install remove its temporary file on Ctrl-C and SIGTERM."
+    },
+    "autoload": {
+        "psr-4": {
+            "CodeMode\\Process\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "CodeMode\\Process\\Tests\\": "tests/"
+        }
+    },
+    "bin": [
+        "bin/codemode-engine-install"
+    ],
+    "extra": {
+        "laravel": {
+            "codemode-runners": {
+                "process": "CodeMode\\Process\\ProcessRunnerFactory"
+            }
+        }
+    },
+    "minimum-stability": "stable",
+    "config": {
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        },
+        "sort-packages": true
+    }
+}

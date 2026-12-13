@@ -1,0 +1,5 @@
+/vendor/
+/composer.lock
+/bin/codemode-engine
+/bin/codemode-engine-musl
+/bin/codemode-engine-aarch64-musl

@@ -1,0 +1,27 @@
+#!/usr/bin/env php
+<?php
+
+// Install the engine of codemode/runner-process (rule 15.5). No Laravel and no Composer
+// autoloader needed.
+//
+//   vendor/bin/codemode-engine-install [--from=<path>] [--url=<base url>] [--to=<path>]
+//
+// With no --from and no --url, it downloads the asset of this version for this platform from
+// the release (EngineChecksums::releaseUrl()). --url=<base url>, or the env CODEMODE_ENGINE_URL,
+// downloads <base url>/<asset name> instead; --from=<path> takes a local file. The script takes
+// only a file whose SHA-256 is in src/EngineChecksums.php, checks that `--version` reports this
+// version and protocol 2, and writes it to --to (default: bin/codemode-engine of the package,
+// where ProcessRunner looks). When the target holds a build of this version, it downloads
+// nothing. src/EngineInstaller.php has the rules. Exit code 0 on success, 1 on any failure.
+
+declare(strict_types=1);
+
+foreach (['Platform', 'EngineChecksums', 'EngineInstaller'] as $class) {
+    if (! class_exists('CodeMode\\Process\\'.$class, false)) {
+        require __DIR__."/../src/{$class}.php";
+    }
+}
+
+$url = getenv('CODEMODE_ENGINE_URL');
+
+exit((new CodeMode\Process\EngineInstaller(STDOUT, STDERR))->main(array_slice($argv, 1), is_string($url) ? $url : null));

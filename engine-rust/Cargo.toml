@@ -1,0 +1,44 @@
+[package]
+name = "codemode-engine"
+build = "build.rs"
+version = "0.1.0"
+edition = "2021"
+description = "Code mode engine, contract version 1, engine protocol 2: QuickJS-ng with no I/O. Reads one run on stdin, talks JSON lines on stdout."
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "codemode-engine"
+path = "src/main.rs"
+
+[dependencies]
+# No "loader" feature: main.rs sets a raw module loader that ends the run (rule 3.8).
+# No quickjs-libc: there is no std or os module in the binary at all.
+rquickjs = { version = "0.15", default-features = false, features = ["std"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+libc = "0.2"
+
+[build-dependencies]
+# build.rs compiles the harness to bytecode with the same QuickJS-ng.
+rquickjs = { version = "0.15", default-features = false, features = ["std"] }
+# Compiles vendor/v8-ieee754 and vendor/arm-pow: the Math functions of V8 and the pow of glibc
+# (src/v8math.rs, rule 13.11). arm-pow needs gcc, also for the musl build.
+cc = "1"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+seccompiler = "0.5"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+# QuickJS-ng 0.18.0 with the codemode patches (vendor/rquickjs-sys/CODEMODE.md): V8 texts and caps
+# for string length, array length and spread arguments, an own `stack` on errors, the memory flag
+# for an ArrayBuffer above 2 GB, a hook for the Math functions (src/v8math.rs), and the V8 forms of
+# Math.hypot and Number.prototype.toString(radix).
+[patch.crates-io]
+rquickjs-sys = { path = "vendor/rquickjs-sys" }
