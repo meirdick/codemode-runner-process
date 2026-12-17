@@ -33,8 +33,8 @@ final class EngineChecksums
      * release job built and tested them (DISTRIBUTION.md).
      */
     public const SHA256 = [
-        'codemode-engine-x86_64-linux-gnu' => '71ad9418f70ef5ff3742e9950bbb9fe60ab95eab6dc462c1c6c3263f9832cc79',
-        'codemode-engine-x86_64-linux-musl' => '949fd7559219a5a1345be58765ba1c84a0a28eccc895dba3552b4845a5e92183',
+        'codemode-engine-x86_64-linux-gnu' => 'b5b19a79967e7eeaa38829c13580dc53a87f9f63d3d9f02c4fdeb59ff8b46634',
+        'codemode-engine-x86_64-linux-musl' => '5bf80d1294dd48940fcd0fdddd92073ec276ddcb453ad7d265202e7ff77e497e',
     ];
 
     /** The release tag of this engine version. */

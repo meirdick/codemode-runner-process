@@ -2,8 +2,8 @@
 
 The process runner for code mode, contract 1 (`packages/codemode/SPEC.md`).
 
-1. The model writes one JavaScript program that calls tools. This package runs it in a new child process for each run: the Rust engine `codemode-engine` 0.1.0 (QuickJS-ng 0.18.0 inside, about 1.7 MB).
-2. Tool calls go from the program to your app over the child's stdin and stdout, as JSON lines (protocol 2, [PROTOCOL.md](PROTOCOL.md)). Your app runs each tool through a `ToolBridge` and sends the result back.
+1. The model writes one JavaScript program that calls tools. This package runs it in a new child process for each run: the Rust engine `codemode-engine` 0.2.0 (QuickJS-ng 0.18.0 inside, about 1.7 MB).
+2. Tool calls go from the program to your app over the child's stdin and stdout, as JSON lines (protocol 3, [PROTOCOL.md](PROTOCOL.md)). Your app runs each tool through a `ToolBridge` and sends the result back.
 3. Only the return value and the `console` lines come back to the model.
 4. The engine has no file, network, process or clock code that JavaScript can reach. Before the program runs it applies a seccomp filter and rlimits, and it refuses to run without them. This needs Linux: see "Platforms" and "The sandbox of the engine".
 
@@ -31,12 +31,12 @@ composer require codemode/runner-process
 vendor/bin/codemode-engine-install
 ```
 
-With no argument the script downloads the static musl engine of this version for this CPU from the release: `https://github.com/meirdick/codemode/releases/download/engine-v0.1.0/codemode-engine-x86_64-linux-musl` (`EngineChecksums::releaseUrl()`). It takes only a file whose SHA-256 is in `src/EngineChecksums.php`, checks that `--version` reports version 0.1.0 and protocol 2, and writes it to `bin/codemode-engine` of the package, where the runner looks. When a build of this version is there already, it downloads nothing. [DISTRIBUTION.md](DISTRIBUTION.md) has the rules (https only, timeouts, size limit, no partial file, also after Ctrl-C or SIGTERM when PHP has pcntl).
+With no argument the script downloads the static musl engine of this version for this CPU from the release: `https://github.com/meirdick/codemode/releases/download/engine-v0.2.0/codemode-engine-x86_64-linux-musl` (`EngineChecksums::releaseUrl()`). It takes only a file whose SHA-256 is in `src/EngineChecksums.php`, checks that `--version` reports version 0.2.0 and protocol 3, and writes it to `bin/codemode-engine` of the package, where the runner looks. When a build of this version is there already, it downloads nothing. [DISTRIBUTION.md](DISTRIBUTION.md) has the rules (https only, timeouts, size limit, no partial file, also after Ctrl-C or SIGTERM when PHP has pcntl).
 
 | Argument | Does |
 |---|---|
 | `--from=<path>` | Takes a local file, for example a build of your own (below). |
-| `--url=<base url>`, or the env `CODEMODE_ENGINE_URL` | Downloads `<base url>/<asset name>` in place of the release, for example from a mirror. The base holds the asset file directly, for example `https://mirror.example/engine-v0.1.0` for `https://mirror.example/engine-v0.1.0/codemode-engine-x86_64-linux-musl`. It is not the root of the releases. |
+| `--url=<base url>`, or the env `CODEMODE_ENGINE_URL` | Downloads `<base url>/<asset name>` in place of the release, for example from a mirror. The base holds the asset file directly, for example `https://mirror.example/engine-v0.2.0` for `https://mirror.example/engine-v0.2.0/codemode-engine-x86_64-linux-musl`. It is not the root of the releases. |
 | `--to=<path>` | Writes the engine to another path. The runner then needs the config key `binary` (in Laravel: `CODEMODE_PROCESS_BINARY`) with the absolute path. |
 
 In Laravel, give the arguments after `--`: `php artisan codemode:install process -- --from=<path>`. With `--to=<path>`, `codemode:install` writes `CODEMODE_PROCESS_BINARY=<absolute path>` to the env file; a relative path is taken from the app root. With no `--to` and a `CODEMODE_PROCESS_BINARY` that is set: with `--from` or `--url` it installs the engine at that path; with no arguments it runs no script and only checks that engine (it can be a build of your own). A line `CODEMODE_ENGINE_URL=<base url>` in the env file of the app also reaches the script: Laravel puts the lines of the env file in the environment of the command.
@@ -44,7 +44,7 @@ In Laravel, give the arguments after `--`: `php artisan codemode:install process
 **If an engine version has no release, the download gets HTTP 404.** The script then says so and gives the commands to build the engine and install it with `--from`. The Composer package has no engine source (`engine-rust/` is not in the archive). The source is in the folder `packages/runner-process/engine-rust` of https://github.com/meirdick/codemode, at the tag of the engine version:
 
 ```bash
-git clone --branch engine-v0.1.0 https://github.com/meirdick/codemode ../codemode
+git clone --branch engine-v0.2.0 https://github.com/meirdick/codemode ../codemode
 ../codemode/packages/runner-process/engine-rust/build.sh --musl     # ../codemode/packages/runner-process/bin/codemode-engine-musl, static, for any Linux x86_64
 ../codemode/packages/runner-process/engine-rust/build.sh            # ../codemode/packages/runner-process/bin/codemode-engine, glibc
 vendor/bin/codemode-engine-install --from=../codemode/packages/runner-process/bin/codemode-engine-musl

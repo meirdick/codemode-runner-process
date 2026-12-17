@@ -7,7 +7,7 @@ The process runner and the sandbox runner need the Rust engine `codemode-engine`
 - The engine version is 0.2.0. The release tag is `engine-v0.2.0`. The protocol is 3.
 - `engine-rust/` holds the source. `engine-rust/build.sh` builds the glibc engine; `--musl` builds the static one. Each build prints its SHA-256, `--version`, and its line for `src/EngineChecksums.php`.
 - The Composer package has no `engine-rust/`, `ci/`, `tests/`, `bench/`, `corpus/` or this file: `.gitattributes` marks them `export-ignore`, so the archive that Packagist serves leaves them out. A build from source uses a clone of the repository at the tag `engine-v0.2.0`. The 404 text of the install script names the clone command when the package has no `engine-rust/`.
-- `src/EngineChecksums.php` holds `VERSION` (0.2.0), `PROTOCOL` (3), `RELEASE_BASE`, and the SHA-256 of each build of this version: `codemode-engine-x86_64-linux-gnu` and `codemode-engine-x86_64-linux-musl`. **The hashes pinned now are of the release assets of the tag `engine-v0.2.0`** (built by the release job on 2026-12-13, with a build provenance attestation). A local build has other hashes: the glibc build holds the path of the source folder, and another toolchain gives other bytes. So the suite needs the release files in `bin/` (see "Release order", step 6).
+- `src/EngineChecksums.php` holds `VERSION` (0.2.0), `PROTOCOL` (3), `RELEASE_BASE`, and the SHA-256 of each build of this version: `codemode-engine-x86_64-linux-gnu` and `codemode-engine-x86_64-linux-musl`. **The hashes pinned now are of the release assets of the tag `engine-v0.2.0`** (built by the release job on 2026-12-17, with a build provenance attestation). A local build has other hashes: the glibc build holds the path of the source folder, and another toolchain gives other bytes. So the suite needs the release files in `bin/` (see "Release order", step 6).
 - The release assets come from the job of the tag `engine-v0.2.0`. For a version with no release yet, the download of the install script gets HTTP 404 and says how to build the engine and use `--from`.
 
 ## The release URL
@@ -38,7 +38,7 @@ Rules:
 3. The default URL must be https. A redirect is followed only to https, at most 5 times, also from `--url`.
 4. Timeouts: 10 s to connect, 120 s for the whole download with its redirects. Size limit: 16 MiB, checked against `Content-Length` and against the bytes that come.
 5. The file goes to a new file in the target folder (`.codemode-engine-<random>.part`, mode 600). Its SHA-256 must be in the list (for a download: the hash of the asset of this platform) before the file gets an execute bit or its final name.
-6. Then the script runs `<file> --version` (an argv array, no shell, an empty environment) and checks the version and protocol 2. Then it renames the file to the target.
+6. Then the script runs `<file> --version` (an argv array, no shell, an empty environment) and checks the version and protocol 3. Then it renames the file to the target.
 7. After any failure, no file of the script stays. When PHP has pcntl, this is also true for SIGINT (Ctrl-C), SIGTERM and SIGHUP: the handler removes the temporary file, and the script then stops with that signal. A temporary file that SIGKILL left is removed by a later run of the script in the same folder when it has not changed for 10 minutes (`STALE_SECONDS`); a newer one can belong to a script that still runs, so it stays.
 8. A download needs the PHP extension curl. `--from` needs no extension.
 
@@ -63,7 +63,7 @@ An attacker who can replace a release asset cannot also change the code that Com
 5. Download the release files and check them: `gh release download engine-v<version> --pattern 'codemode-engine-<cpu>-linux-*' --dir <folder>`, then `gh attestation verify <folder>/<file> --repo <owner>/<repository>` for each file.
 6. Put the release files into `bin/`, in place of the local build (a local build has other hashes, so the suite fails with it after step 4): `php bin/codemode-engine-install --from=<folder>/codemode-engine-<cpu>-linux-gnu --to=bin/codemode-engine` and `php bin/codemode-engine-install --from=<folder>/codemode-engine-<cpu>-linux-musl --to=bin/codemode-engine-musl`. The script refuses a file whose SHA-256 is not pinned, so this also checks step 4.
 7. Run the suite with the release files: `prlimit --core=1:1 vendor/bin/pest`. It must pass. Then run `vendor/bin/codemode-engine-install` with no `--from` on a clean Linux x86_64 host.
-8. Then tag the package (`v0.1.0`). The engine files of a version never change after this step; a fix is a new engine version.
+8. Then tag the package (`v<version>`). The engine files of a version never change after this step; a fix is a new engine version.
 
 The job cannot run on this machine: it needs GitHub Actions, a GitHub repository and a pushed tag. It was checked with a YAML parser, `bash -n` on each `run` block, and a local run of the `run` blocks that need no GitHub service (in a copy of the package, with engines of another build as stand-in release files). `tests/Feature/CiTest.php` runs `ci/release-upload.sh` with a fake `gh`, and `ci/require-run.php`. actionlint is not installed here. Open points for the first run: `sudo loginctl enable-linger` must give a systemd user manager on the runner (else the seccomp fail-closed test skips, and `ci/require-run.php` fails the leg), and the ARM runner and attestations must be available to the repository.
 
@@ -101,6 +101,8 @@ State on 2026-12-13, from a cross build on x86_64 (`build.sh --musl --arch=aarch
 - With `--no-sandbox`: 175 of 175 conformance cases pass; the Math sample (7200 values) and the sort sample of `engine-rust/tests` give the values of node 26 on x86_64.
 - Without `--no-sandbox` the engine exits with code 2 before `ready`: `seccomp filter not applied: Function not implemented (os error 38)`. qemu-user has no seccomp, so nothing about the filter on aarch64 is checked.
 - `--sandbox-selftest` now tries no blocked call when the sandbox is not applied (before, it ran `execve(/bin/sh)` under qemu). `ReleaseTest` checks this when qemu and the aarch64 build are on the machine.
+
+On 2026-12-17 the aarch64 leg of `engine-v0.2.0` built both engines. The PHP suite failed `EngineTest` ("it gives the V8 double for each Math function") on both: the Math sample differs from node on that ARM runner by one unit in the last place (Math.sin and Math.asin in the recorded diff). The x86_64 leg passed. The release has the two x86_64 assets only.
 
 No aarch64 hash is pinned, and Linux aarch64 is not a platform with a build. Before an aarch64 line goes into `EngineChecksums::SHA256`, a job on a real ARM machine must pass all of these (the aarch64 leg of `engine.yml` on `ubuntu-24.04-arm` runs them):
 
