@@ -39,7 +39,7 @@ it('installs a build from a local file, checks its protocol, and the runner uses
         $r = install(['--from='.engineVariants()[$variant], "--to={$dir}/codemode-engine"]);
 
         expect($r['exit'])->toBe(0)
-            ->and($r['out'])->toContain('protocol 2')
+            ->and($r['out'])->toContain('protocol '.EngineChecksums::PROTOCOL)
             ->and(is_executable("{$dir}/codemode-engine"))->toBeTrue()
             ->and((new ProcessRunner(binary: "{$dir}/codemode-engine"))->run('return 1 + 1;', new FakeBridge)->json)->toBe('2');
     } finally {

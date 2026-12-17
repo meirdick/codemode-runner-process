@@ -19,7 +19,7 @@ $variants = ['glibc' => ['glibc'], 'musl' => ['musl']];
 it('reports protocol 2 in --version', function (string $variant) {
     $out = (string) shell_exec(escapeshellarg(engineVariants()[$variant]).' --version');
 
-    expect($out)->toMatch('/^codemode-engine '.preg_quote(CodeMode\Process\EngineChecksums::VERSION, '/').' protocol 2 quickjs-ng /');
+    expect($out)->toMatch('/^codemode-engine '.preg_quote(CodeMode\Process\EngineChecksums::VERSION, '/').' protocol '.CodeMode\Process\EngineChecksums::PROTOCOL.' quickjs-ng /');
 })->with($variants);
 
 it('refuses a run message of another protocol and names it on stderr', function (string $variant) {
@@ -40,7 +40,8 @@ it('sends version 2, the clock, the seed and maxStackBytes in the run message', 
     $result = $runner->run('return 1;', new FakeBridge, new Limits(timeoutMs: 1234), new RunInputs(nowMs: 1_765_411_200_000, seed: 7));
     $run = json_decode($result->logs[0], true);
 
-    expect($run['v'])->toBe(2)
+    expect($run['v'])->toBe(3)
+        ->and($run['input'])->toBe('null')
         ->and($run['nowMs'])->toBe(1_765_411_200_000)
         ->and($run['seed'])->toBe(7)
         ->and($run['limits']['maxStackBytes'])->toBe(2_097_152)
@@ -103,13 +104,13 @@ it('treats a line without the run token after ready as a lost engine (rule 11.3)
 it('takes a done message only with the run token of this run', function () {
     $nonce = str_repeat('a', 32);
     $session = new Session(new Limits, new FakeBridge, $nonce);
-    $session->receive('{"n":"'.$nonce.'","t":"ready","protocol":2,"sandbox":"seccomp"}', new FakeBridge);
+    $session->receive('{"n":"'.$nonce.'","t":"ready","protocol":3,"sandbox":"seccomp"}', new FakeBridge);
     $session->receive('{"n":"'.str_repeat('b', 32).'","t":"done","ok":true,"json":"1"}', new FakeBridge);
 
     expect($session->outcome)->toBeNull()->and($session->fault)->toBe(RunnerFault::Lost);
 
     $session = new Session(new Limits, new FakeBridge, $nonce);
-    $session->receive('{"n":"'.$nonce.'","t":"ready","protocol":2,"sandbox":"seccomp"}', new FakeBridge);
+    $session->receive('{"n":"'.$nonce.'","t":"ready","protocol":3,"sandbox":"seccomp"}', new FakeBridge);
     $session->receive('{"n":"'.$nonce.'","t":"done","ok":true,"json":"1","noValue":false}', new FakeBridge);
 
     expect($session->outcome->ok)->toBeTrue()->and($session->outcome->json)->toBe('1');

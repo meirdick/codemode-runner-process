@@ -68,6 +68,7 @@ final class Exchange
         private readonly int $maxLineBytes,
         private readonly ?string $cwd = null,
         private readonly array $env = [],
+        private readonly string $inputJson = 'null',
     ) {}
 
     /**
@@ -75,7 +76,7 @@ final class Exchange
      *
      * @param  list<string>  $tools
      */
-    public static function runMessage(string $nonce, string $source, array $tools, Limits $limits, RunInputs $inputs, int $maxLineBytes): string
+    public static function runMessage(string $nonce, string $source, array $tools, Limits $limits, RunInputs $inputs, int $maxLineBytes, string $inputJson = 'null'): string
     {
         try {
             return Json::encode([
@@ -94,6 +95,7 @@ final class Exchange
                 ],
                 'nowMs' => $inputs->nowMs,
                 'seed' => $inputs->seed,
+                'input' => $inputJson,
             ])."\n";
         } catch (InvalidArgumentException $e) {
             throw new RunnerUnavailable('process', RunnerFault::Misconfigured, 'cannot encode the run message: '.$e->getMessage(), 0, $e);
@@ -110,7 +112,7 @@ final class Exchange
     public function run(string $source, array $stats = []): RunResult
     {
         $tools = array_map(fn ($d) => $d->name, $this->bridge->definitions());
-        $message = self::runMessage($this->session->nonce, $source, $tools, $this->limits, $this->inputs, $this->maxLineBytes);
+        $message = self::runMessage($this->session->nonce, $source, $tools, $this->limits, $this->inputs, $this->maxLineBytes, $this->inputJson);
         $this->start();
         try {
             $this->session->write($message);

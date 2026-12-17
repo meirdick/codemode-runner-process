@@ -18,9 +18,9 @@ namespace CodeMode\Process;
  */
 final class EngineChecksums
 {
-    public const VERSION = '0.1.0';
+    public const VERSION = '0.2.0';
 
-    public const PROTOCOL = 2;
+    public const PROTOCOL = 3;
 
     /**
      * The release downloads of the engine: the release assets of the repository meirdick/codemode.
@@ -29,12 +29,12 @@ final class EngineChecksums
     public const RELEASE_BASE = 'https://github.com/meirdick/codemode/releases/download';
 
     /**
-     * Asset name => SHA-256. The hashes of the release assets of the tag engine-v0.1.0, as its
+     * Asset name => SHA-256. The hashes of the release assets of the tag engine-v0.2.0, as its
      * release job built and tested them (DISTRIBUTION.md).
      */
     public const SHA256 = [
-        'codemode-engine-x86_64-linux-gnu' => '708e9f4356da65c07b444d5861995bd6d95cfda3de7055d10ffea4b5efb89e24',
-        'codemode-engine-x86_64-linux-musl' => '1038ba2fb628b6ad1a63cd0cee55ae46ff093ec22cd0e75ede7de472fa7e169a',
+        'codemode-engine-x86_64-linux-gnu' => '71ad9418f70ef5ff3742e9950bbb9fe60ab95eab6dc462c1c6c3263f9832cc79',
+        'codemode-engine-x86_64-linux-musl' => '949fd7559219a5a1345be58765ba1c84a0a28eccc895dba3552b4845a5e92183',
     ];
 
     /** The release tag of this engine version. */

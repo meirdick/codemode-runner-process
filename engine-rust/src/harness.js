@@ -1112,6 +1112,17 @@
         defineProperty(G, 'Intl', { get, set, enumerable: false, configurable: true });
       } else if (name === 'tools') {
         defineProperty(G, 'tools', { value: tools, writable: false, enumerable: false, configurable: false });
+      } else if (name === 'input') {
+        const parsed = JSON.parse(cfg.inputJson == null ? 'null' : cfg.inputJson);
+        const deepFreeze = (v) => {
+          if (v !== null && typeof v === 'object') {
+            const keys = Object.keys(v);
+            for (let i = 0; i < keys.length; i++) deepFreeze(v[keys[i]]);
+            freeze(v);
+          }
+          return v;
+        };
+        defineProperty(G, 'input', { value: deepFreeze(parsed), writable: false, enumerable: false, configurable: false });
       } else if (hasOwn(values, name)) {
         delete G[name];
         define(G, name, values[name]);

@@ -8,6 +8,7 @@ use CodeMode\Contracts\CodeRunner;
 use CodeMode\Contracts\ToolBridge;
 use CodeMode\Exceptions\RunnerUnavailable;
 use CodeMode\Limits;
+use CodeMode\ProgramInput;
 use CodeMode\RunInputs;
 use CodeMode\RunnerFault;
 use CodeMode\RunResult;
@@ -71,10 +72,14 @@ final class ProcessRunner implements CodeRunner
         return "the engine path must be an absolute path, got \"{$binary}\". A relative path names another file in each working directory (artisan runs in the app root, a web request in public/). Set the key binary (in Laravel: CODEMODE_PROCESS_BINARY) to the absolute path.";
     }
 
-    public function run(string $source, ToolBridge $bridge, ?Limits $limits = null, ?RunInputs $inputs = null): RunResult
+    public function run(string $source, ToolBridge $bridge, ?Limits $limits = null, ?RunInputs $inputs = null, mixed $input = null): RunResult
     {
         $limits ??= new Limits;
         $inputs = ($inputs ?? new RunInputs)->resolve();
+        $inputJson = ProgramInput::encode($input);
+        if (ProgramInput::tooDeep($inputJson)) {
+            return ProgramInput::limit($inputs);
+        }
         if (PHP_OS_FAMILY !== 'Linux') {
             // The engine has its sandbox only on Linux (seccomp): no run without it.
             throw new RunnerUnavailable(self::DRIVER, RunnerFault::Misconfigured, (string) Platform::noBuild(...Platform::current()));
@@ -97,7 +102,7 @@ final class ProcessRunner implements CodeRunner
         for ($attempt = 1; ; $attempt++) {
             $cwd = $this->workingDirectory();
             $session = new Session($limits, $bridge, bin2hex(random_bytes(16)), $this->maxLineBytes, 'seccomp', $this->maxDecodeBytes);
-            $exchange = new Exchange(self::DRIVER, [$binary], $session, $bridge, $limits, $inputs, $this->startTimeoutMs, $this->maxLineBytes, $cwd);
+            $exchange = new Exchange(self::DRIVER, [$binary], $session, $bridge, $limits, $inputs, $this->startTimeoutMs, $this->maxLineBytes, $cwd, inputJson: $inputJson);
             try {
                 return $exchange->run($source);
             } catch (RunnerUnavailable $e) {

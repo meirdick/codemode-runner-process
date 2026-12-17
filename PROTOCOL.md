@@ -1,8 +1,8 @@
-# Engine protocol 2
+# Engine protocol 3
 
 The host (`ProcessRunner`, or the sandbox runner) starts one engine process for each run. They talk over the engine's stdin and stdout. stderr is for diagnostics only: the host keeps the first 8 KiB.
 
-Contract 1 is protocol 2 (SPEC rule 12.4). `codemode-engine --version` prints `codemode-engine 0.1.0 protocol 2 quickjs-ng 0.18.0`.
+Contract 1 is protocol 3 (SPEC rule 12.4). `codemode-engine --version` prints `codemode-engine 0.2.0 protocol 3 quickjs-ng 0.18.0`.
 
 ## Framing
 
@@ -15,9 +15,9 @@ Contract 1 is protocol 2 (SPEC rule 12.4). `codemode-engine --version` prints `c
 ### `run` (the first line, exactly one)
 
 ```json
-{"t":"run","v":2,"nonce":"9f1c…32 hex…","source":"return 1 + 2;","tools":["get_user"],
+{"t":"run","v":3,"nonce":"9f1c…32 hex…","source":"return 1 + 2;","tools":["get_user"],
  "limits":{"timeoutMs":10000,"maxToolCalls":50,"maxOutputBytes":65536,"maxMemoryBytes":67108864,"maxStackBytes":2097152,"maxLineBytes":4194304},
- "nowMs":1765400000000,"seed":42}
+ "nowMs":1765400000000,"seed":42,"input":"null"}
 ```
 
 | Field | Meaning |
@@ -28,6 +28,7 @@ Contract 1 is protocol 2 (SPEC rule 12.4). `codemode-engine --version` prints `c
 | `tools` | The tool names. `tools` in the program is a frozen object with a null prototype and one function for each name. |
 | `limits` | The `Limits` of the run, plus `maxStackBytes` (rule 12.8) and `maxLineBytes`. |
 | `nowMs`, `seed` | Rule 9.3. `Date.now()` and `new Date()` return `nowMs` for the whole run. `Math.random()` is xorshift32 from `seed`. The host always sends both. |
+| `input` | Rule 9.5. The JSON text of the record. The program reads it as the frozen global `input`. The host sends `"null"` when there is no record. |
 
 ### `result` (one for each `call`)
 

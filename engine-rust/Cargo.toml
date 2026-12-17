@@ -1,7 +1,7 @@
 [package]
 name = "codemode-engine"
 build = "build.rs"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 description = "Code mode engine, contract version 1, engine protocol 2: QuickJS-ng with no I/O. Reads one run on stdin, talks JSON lines on stdout."
 license = "MIT"

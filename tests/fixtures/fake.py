@@ -37,14 +37,14 @@ def main(mode):
     run = json.loads(line)
     n = run["nonce"]
     if mode == "stderr-mismatch":
-        sys.stderr.write("codemode-engine: protocol mismatch: this engine speaks protocol 3, the host sent protocol 2\n")
+        sys.stderr.write("codemode-engine: protocol mismatch: this engine speaks protocol 2, the host sent protocol 3\n")
         sys.exit(2)
     if mode == "done-before-ready":
         send({"n": n, "t": "done", "ok": False, "error": {"type": "runtime", "message": "engine fault: no harness"}})
         return
     if mode == "slow-start":
         time.sleep(0.4)
-    ready = {"n": n, "t": "ready", "protocol": 1 if mode == "protocol-1" else 2, "sandbox": "close-fds+rlimits+nodump" if mode == "no-seccomp" else LAYERS}
+    ready = {"n": n, "t": "ready", "protocol": 1 if mode == "protocol-1" else 3, "sandbox": "close-fds+rlimits+nodump" if mode == "no-seccomp" else LAYERS}
     send(ready)
     if mode in ("protocol-1", "no-seccomp"):
         call(n, 1, "echo", {})

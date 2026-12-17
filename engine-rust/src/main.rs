@@ -26,7 +26,7 @@ use serde::Deserialize;
 use serde_json::value::RawValue;
 
 /// The engine protocol of contract version 1 (SPEC 12.4).
-const PROTOCOL_VERSION: u32 = 2;
+const PROTOCOL_VERSION: u32 = 3;
 /// Rule 5.5.
 const MAX_DEPTH: usize = 500;
 
@@ -203,6 +203,8 @@ struct RunMsg {
     limits: Limits,
     now_ms: f64,
     seed: u32,
+    #[serde(default)]
+    input: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -877,6 +879,7 @@ fn run_in_context<'js, R: BufRead>(
         .and_then(|_| set("profile", profile))
         .and_then(|_| cfg.set("nowMs", run.now_ms))
         .and_then(|_| cfg.set("seed", run.seed as f64))
+        .and_then(|_| cfg.set("inputJson", run.input.as_deref().unwrap_or("null")))
         .and_then(|_| cfg.set("source", run.source.as_str()))
         .and_then(|_| cfg.set("maxDepth", MAX_DEPTH as f64));
     if let Err(e) = r {

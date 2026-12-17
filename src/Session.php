@@ -29,7 +29,7 @@ use JsonException;
 final class Session
 {
     /** The engine protocol of contract 1 (rule 12.4). */
-    public const PROTOCOL = 2;
+    public const PROTOCOL = 3;
 
     /** Bytes of one write to the engine's stdin. Small chunks keep a partial write cheap. */
     private const WRITE_CHUNK = 65_536;

@@ -2,13 +2,13 @@
 
 The process runner and the sandbox runner need the Rust engine `codemode-engine`. Composer does not ship binaries (rule 15.5). This page says how the engine reaches a host, and how the owner releases it.
 
-## Version 0.1.0
+## Version 0.2.0
 
-- The engine version is 0.1.0, the first release. The release tag is `engine-v0.1.0`. The protocol stays 2.
+- The engine version is 0.2.0. The release tag is `engine-v0.2.0`. The protocol is 3.
 - `engine-rust/` holds the source. `engine-rust/build.sh` builds the glibc engine; `--musl` builds the static one. Each build prints its SHA-256, `--version`, and its line for `src/EngineChecksums.php`.
-- The Composer package has no `engine-rust/`, `ci/`, `tests/`, `bench/`, `corpus/` or this file: `.gitattributes` marks them `export-ignore`, so the archive that Packagist serves leaves them out. A build from source uses a clone of the repository at the tag `engine-v0.1.0`. The 404 text of the install script names the clone command when the package has no `engine-rust/`.
-- `src/EngineChecksums.php` holds `VERSION` (0.1.0), `PROTOCOL` (2), `RELEASE_BASE`, and the SHA-256 of each build of this version: `codemode-engine-x86_64-linux-gnu` and `codemode-engine-x86_64-linux-musl`. **The hashes pinned now are of the release assets of the tag `engine-v0.1.0`** (built by the release job on 2026-12-13, with a build provenance attestation). A local build has other hashes: the glibc build holds the path of the source folder, and another toolchain gives other bytes. So the suite needs the release files in `bin/` (see "Release order", step 6).
-- The release assets come from the job of the tag `engine-v0.1.0`. For a version with no release yet, the download of the install script gets HTTP 404 and says how to build the engine and use `--from`.
+- The Composer package has no `engine-rust/`, `ci/`, `tests/`, `bench/`, `corpus/` or this file: `.gitattributes` marks them `export-ignore`, so the archive that Packagist serves leaves them out. A build from source uses a clone of the repository at the tag `engine-v0.2.0`. The 404 text of the install script names the clone command when the package has no `engine-rust/`.
+- `src/EngineChecksums.php` holds `VERSION` (0.2.0), `PROTOCOL` (3), `RELEASE_BASE`, and the SHA-256 of each build of this version: `codemode-engine-x86_64-linux-gnu` and `codemode-engine-x86_64-linux-musl`. **The hashes pinned now are of the release assets of the tag `engine-v0.2.0`** (built by the release job on 2026-12-13, with a build provenance attestation). A local build has other hashes: the glibc build holds the path of the source folder, and another toolchain gives other bytes. So the suite needs the release files in `bin/` (see "Release order", step 6).
+- The release assets come from the job of the tag `engine-v0.2.0`. For a version with no release yet, the download of the install script gets HTTP 404 and says how to build the engine and use `--from`.
 
 ## The release URL
 
