@@ -46,7 +46,7 @@ it('declares the driver in composer.json for the Laravel manager', function () {
     $composer = json_decode((string) file_get_contents(dirname(__DIR__, 2).'/composer.json'), true);
 
     expect($composer['extra']['laravel']['codemode-runners'])->toBe(['process' => ProcessRunnerFactory::class])
-        ->and($composer['require'])->toBe(['php' => '^8.2', 'ext-ctype' => '*', 'codemode/codemode' => '^0.1.1'])
+        ->and($composer['require'])->toBe(['php' => '^8.2', 'ext-ctype' => '*', 'codemode/codemode' => '^0.2.0'])
         ->and($composer['bin'])->toBe(['bin/codemode-engine-install']);
 });
 
