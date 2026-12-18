@@ -145,7 +145,20 @@ it('ends the run with unsupported for a locale, a zone or a text outside the sub
 
 it('gives the V8 double for each Math function, for ** and for toString(radix) (rule 13.11, F02)', function (string $variant) {
     // engine-rust/tests/math-sample.mjs: 300 random inputs for each function, with node's texts.
-    $sample = json_decode(nodeScript('math-sample.mjs', ['300', (string) random_int(1, 1_000_000)]), true);
+    // The reference is node on x86_64. node on another CPU can give other doubles (its V8 is built
+    // with FMA contraction there), so on another CPU the texts come from tests/Fixtures/
+    // math-sample-x86_64.json.gz, recorded with node 26.13 on x86_64. The source is the same on
+    // each CPU: math-sample.mjs makes the inputs with integer operations only.
+    $fixture = null;
+    if (php_uname('m') !== 'x86_64') {
+        $fixture = json_decode((string) gzdecode((string) file_get_contents(dirname(__DIR__).'/Fixtures/math-sample-x86_64.json.gz')), true);
+    }
+    $seed = $fixture['seed'] ?? random_int(1, 1_000_000);
+    $sample = json_decode(nodeScript('math-sample.mjs', [(string) ($fixture['perFunction'] ?? 300), (string) $seed]), true);
+    if ($fixture !== null) {
+        expect(count($fixture['expected']))->toBe(count($sample['expected']));
+        $sample['expected'] = $fixture['expected'];
+    }
     $result = runner($variant)->run($sample['source'], new FakeBridge, new Limits(timeoutMs: 30_000, maxOutputBytes: 10_000_000, maxMemoryBytes: 512 * 1024 * 1024));
 
     expect($result->error)->toBeNull();

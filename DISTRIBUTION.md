@@ -104,6 +104,8 @@ State on 2026-12-13, from a cross build on x86_64 (`build.sh --musl --arch=aarch
 
 On 2026-12-17 the aarch64 leg of `engine-v0.2.0` built both engines. The PHP suite failed `EngineTest` ("it gives the V8 double for each Math function") on both: the Math sample differs from node on that ARM runner by one unit in the last place (Math.sin and Math.asin in the recorded diff). The x86_64 leg passed. The release has the two x86_64 assets only.
 
+That test took the expected texts from node on the same runner. Guess (not checked on ARM): node for arm64 itself gives other doubles, because its V8 is built with FMA contraction there, while the engine follows node on x86_64 (rule 13.11). Since 2026-12-18 the test on a CPU other than x86_64 compares with `tests/Fixtures/math-sample-x86_64.json.gz`, texts recorded with node 26.13.1 on x86_64 (seed 20261218, 300 inputs for each function). The next aarch64 run of `engine.yml` shows if the engine or the old reference was wrong.
+
 No aarch64 hash is pinned, and Linux aarch64 is not a platform with a build. Before an aarch64 line goes into `EngineChecksums::SHA256`, a job on a real ARM machine must pass all of these (the aarch64 leg of `engine.yml` on `ubuntu-24.04-arm` runs them):
 
 1. A native build with gcc for vendor/arm-pow (`build.sh` and `build.sh --musl` on the ARM machine), not `zig cc`.
